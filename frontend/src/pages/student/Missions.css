@@ -1,0 +1,186 @@
+.missions-page {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.missions-page h1 {
+  color: #1f2937;
+  margin-bottom: 2rem;
+}
+
+.streak-section {
+  margin-bottom: 2rem;
+}
+
+.streak-card {
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  padding: 2rem;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.streak-icon {
+  font-size: 4rem;
+  color: #f59e0b;
+}
+
+.streak-card h2 {
+  color: #1f2937;
+  margin: 0 0 0.5rem 0;
+}
+
+.streak-count {
+  font-size: 2rem;
+  font-weight: bold;
+  color: #1f2937;
+  margin: 0 0 0.5rem 0;
+}
+
+.streak-record {
+  color: #6b7280;
+  font-size: 0.9rem;
+}
+
+.missions-section,
+.challenges-section {
+  margin-bottom: 3rem;
+}
+
+.missions-section h2,
+.challenges-section h2 {
+  color: #1f2937;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.missions-grid,
+.challenges-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+.mission-card,
+.challenge-card {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s;
+}
+
+.mission-card:hover,
+.challenge-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.mission-card.completed {
+  background: #f0fdf4;
+  border: 2px solid #4ade80;
+}
+
+.mission-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.mission-header h3 {
+  color: #1f2937;
+  margin: 0;
+}
+
+.completed-badge {
+  background: #4ade80;
+  color: white;
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.mission-footer,
+.challenge-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+.mission-reward,
+.challenge-reward {
+  color: #2d8659;
+  font-weight: 600;
+}
+
+.mission-btn,
+.challenge-btn {
+  padding: 0.5rem 1rem;
+  background: #2d8659;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.mission-btn:hover,
+.challenge-btn:hover {
+  background: #1e5d3f;
+}
+
+.mission-btn:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+}
+
+.challenge-card h3 {
+  color: #1f2937;
+  margin: 0 0 1rem 0;
+}
+
+.challenge-progress {
+  margin-bottom: 1rem;
+}
+
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+  color: #6b7280;
+}
+
+.progress-bar-container {
+  height: 8px;
+  background: #e5e7eb;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #2d8659, #4ade80);
+  transition: width 0.3s;
+}
+
+@media (max-width: 768px) {
+  .missions-grid,
+  .challenges-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .streak-card {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+

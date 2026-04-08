@@ -1,0 +1,251 @@
+.progress-page {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.progress-page h1 {
+  color: #1f2937;
+  margin-bottom: 2rem;
+}
+
+.progress-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.stat-box {
+  background: white;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.stat-icon {
+  font-size: 3rem;
+  color: #2d8659;
+}
+
+.stat-box h3 {
+  color: #6b7280;
+  font-size: 0.9rem;
+  margin: 0 0 0.5rem 0;
+  font-weight: 500;
+}
+
+.stat-value {
+  font-size: 2rem;
+  font-weight: bold;
+  color: #1f2937;
+  margin: 0;
+}
+
+.score-history-section,
+.game-performance-section,
+.difficulty-section,
+.recommendations-section {
+  margin-bottom: 3rem;
+}
+
+.score-history-section h2,
+.game-performance-section h2,
+.difficulty-section h2,
+.recommendations-section h2 {
+  color: #1f2937;
+  margin-bottom: 1.5rem;
+}
+
+.score-history-card {
+  background: white;
+  padding: 2rem;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  overflow-x: auto;
+}
+
+.score-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.score-table thead {
+  background: #f9fafb;
+}
+
+.score-table th {
+  padding: 1rem;
+  text-align: left;
+  color: #374151;
+  font-weight: 600;
+  border-bottom: 2px solid #e5e7eb;
+}
+
+.score-table td {
+  padding: 1rem;
+  border-bottom: 1px solid #e5e7eb;
+  color: #1f2937;
+}
+
+.score-value {
+  font-weight: 600;
+  color: #2d8659;
+}
+
+.performance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+.performance-card {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.performance-card h3 {
+  color: #1f2937;
+  margin: 0 0 1rem 0;
+}
+
+.performance-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.perf-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.perf-label {
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+
+.perf-value {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.difficulty-card {
+  background: white;
+  padding: 2rem;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  align-items: center;
+}
+
+.difficulty-info h3 {
+  color: #1f2937;
+  margin: 0 0 0.5rem 0;
+}
+
+.difficulty-level {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #2d8659;
+  margin: 0 0 1rem 0;
+}
+
+.difficulty-desc {
+  color: #6b7280;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.difficulty-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.difficulty-bar {
+  height: 20px;
+  background: #e5e7eb;
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+}
+
+.difficulty-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #2d8659, #4ade80);
+  transition: width 0.3s;
+}
+
+.difficulty-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  color: #6b7280;
+}
+
+.recommendations-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+.recommendation-card {
+  background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+  padding: 2rem;
+  border-radius: 12px;
+  border: 2px solid #4ade80;
+  text-align: center;
+}
+
+.rec-icon {
+  font-size: 3rem;
+  color: #2d8659;
+  margin-bottom: 1rem;
+}
+
+.recommendation-card h3 {
+  color: #1f2937;
+  margin: 0 0 0.5rem 0;
+}
+
+.recommendation-card p {
+  color: #6b7280;
+  margin: 0 0 1rem 0;
+  line-height: 1.6;
+}
+
+.rec-btn {
+  padding: 0.75rem 1.5rem;
+  background: #2d8659;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.rec-btn:hover {
+  background: #1e5d3f;
+}
+
+@media (max-width: 768px) {
+  .difficulty-card {
+    grid-template-columns: 1fr;
+  }
+  
+  .performance-grid,
+  .recommendations-grid {
+    grid-template-columns: 1fr;
+  }
+}
+

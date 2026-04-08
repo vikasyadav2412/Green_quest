@@ -1,0 +1,86 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700;800&display=swap');
+@import './styles/animations.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color: #263238;
+  background-color: #f5f7f4;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: #66bb6a rgba(203, 213, 225, 0.6);
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: rgba(203, 213, 225, 0.4);
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #66bb6a;
+  border-radius: 9999px;
+}
+
+body {
+  @apply min-h-screen bg-eco-gradient font-body text-ecoText antialiased;
+}
+
+.dark body {
+  @apply bg-eco-dark text-slate-100;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image: radial-gradient(
+      circle at 20% 20%,
+      rgba(79, 195, 247, 0.14),
+      transparent 30%
+    ),
+    radial-gradient(circle at 75% 0%, rgba(102, 187, 106, 0.18), transparent 35%);
+}
+
+#root {
+  min-height: 100vh;
+  isolation: isolate;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+@layer components {
+  .glass-panel {
+    @apply rounded-3xl border border-white/65 bg-white/75 shadow-soft backdrop-blur-md dark:border-emerald-200/10 dark:bg-emerald-950/55;
+  }
+
+  .section-title {
+    @apply font-display text-2xl font-bold tracking-tight text-ecoText dark:text-slate-100;
+  }
+
+  .muted-text {
+    @apply text-sm text-slate-600 dark:text-slate-300;
+  }
+
+  .pill {
+    @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide;
+  }
+}

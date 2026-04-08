@@ -1,0 +1,183 @@
+.leaderboard-page {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.leaderboard-page h1 {
+  color: #1f2937;
+  margin-bottom: 2rem;
+}
+
+.leaderboard-tabs {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.tab {
+  padding: 0.75rem 1.5rem;
+  background: white;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  color: #6b7280;
+  transition: all 0.2s;
+}
+
+.tab:hover {
+  border-color: #2d8659;
+  color: #2d8659;
+}
+
+.tab.active {
+  background: #2d8659;
+  color: white;
+  border-color: #2d8659;
+}
+
+.leaderboard-section {
+  margin-bottom: 3rem;
+}
+
+.leaderboard-section h2 {
+  color: #1f2937;
+  margin-bottom: 1.5rem;
+}
+
+.leaderboard-card {
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+.leaderboard-header-row {
+  display: grid;
+  grid-template-columns: 80px 1fr 150px 120px;
+  padding: 1rem 1.5rem;
+  background: #f9fafb;
+  font-weight: 600;
+  color: #374151;
+  border-bottom: 2px solid #e5e7eb;
+}
+
+.leaderboard-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.leaderboard-row {
+  display: grid;
+  grid-template-columns: 80px 1fr 150px 120px;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #e5e7eb;
+  align-items: center;
+  transition: background 0.2s;
+}
+
+.leaderboard-row:hover {
+  background: #f9fafb;
+}
+
+.leaderboard-row.you {
+  background: #fef3c7;
+  border-left: 4px solid #f59e0b;
+}
+
+.rank {
+  font-weight: 600;
+  color: #1f2937;
+  font-size: 1.1rem;
+}
+
+.name {
+  font-weight: 500;
+  color: #1f2937;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.you-badge {
+  background: #f59e0b;
+  color: white;
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.xp {
+  font-weight: 600;
+  color: #2d8659;
+}
+
+.achievement {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+}
+
+.rewards-section {
+  margin-top: 3rem;
+}
+
+.rewards-section h2 {
+  color: #1f2937;
+  margin-bottom: 1.5rem;
+}
+
+.rewards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+}
+
+.reward-card {
+  background: white;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  text-align: center;
+  transition: all 0.3s;
+}
+
+.reward-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.reward-icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+}
+
+.reward-card h3 {
+  color: #1f2937;
+  margin-bottom: 0.5rem;
+}
+
+.reward-card p {
+  color: #6b7280;
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .leaderboard-header-row,
+  .leaderboard-row {
+    grid-template-columns: 60px 1fr 100px;
+    font-size: 0.9rem;
+  }
+  
+  .achievement {
+    display: none;
+  }
+  
+  .leaderboard-header-row span:last-child,
+  .leaderboard-row span:last-child {
+    display: none;
+  }
+}
+
