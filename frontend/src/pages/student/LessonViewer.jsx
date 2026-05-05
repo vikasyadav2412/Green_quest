@@ -42,6 +42,7 @@ const LessonViewer = () => {
   const [lesson, setLesson] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
+  const [videoError, setVideoError] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -102,6 +103,18 @@ const LessonViewer = () => {
     }
   };
 
+  const normalizedVideoUrl = lesson?.videoUrl || lesson?.video_url || '';
+  const isYoutube =
+    normalizedVideoUrl.includes('youtube.com') ||
+    normalizedVideoUrl.includes('youtu.be');
+  const youtubeEmbedUrl = isYoutube
+    ? `https://www.youtube.com/embed/${
+        (normalizedVideoUrl.match(
+          /(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{6,})/
+        ) || [])[1] || ''
+      }`
+    : '';
+
   if (loading) {
     return (
       <div className="lesson-viewer">
@@ -160,15 +173,37 @@ const LessonViewer = () => {
           </div>
         )}
 
-        {lesson.content_type === 'video' && lesson.video_url && (
+        {normalizedVideoUrl && (
           <div className="video-content">
-            <div className="video-placeholder">
-              <FaPlay className="play-icon" />
-              <p>Video available</p>
-              <a className="video-link" href={lesson.video_url} target="_blank" rel="noreferrer">
-                Open video
-              </a>
-            </div>
+            {isYoutube && youtubeEmbedUrl ? (
+              <iframe
+                title={lesson.title}
+                src={youtubeEmbedUrl}
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                style={{ width: '100%', minHeight: '420px', border: 0, borderRadius: '12px' }}
+                onError={() => setVideoError('Could not load video player.')}
+              />
+            ) : (
+              <video
+                controls
+                preload="metadata"
+                style={{ width: '100%', maxHeight: '520px', borderRadius: '12px', background: '#000' }}
+                onError={() => setVideoError('Could not load this video.')}
+              >
+                <source src={normalizedVideoUrl} />
+                Your browser does not support HTML5 video.
+              </video>
+            )}
+            {videoError && (
+              <div className="error-message" style={{ marginTop: '0.75rem' }}>
+                {videoError}
+              </div>
+            )}
+            <a className="video-link" href={normalizedVideoUrl} target="_blank" rel="noreferrer">
+              Open video in new tab
+            </a>
           </div>
         )}
 

@@ -2,8 +2,54 @@ import { validationResult } from 'express-validator';
 import pool from '../config/database.js';
 import { mapGameRow } from '../utils/helpers.js';
 
+const DEFAULT_GAMES = [
+  {
+    slug: 'resource-tycoon',
+    title: 'Resource Tycoon',
+    description:
+      'Manage resources sustainably and build a green economy. Make strategic decisions to balance growth and environmental protection.',
+    difficulty: 'Medium',
+    points: 50,
+    meta: {
+      icon: '🌍',
+      category: 'Management',
+      instructions: [
+        'Balance resource extraction with environmental protection',
+        'Make strategic decisions to maximize sustainability',
+        'Complete levels by achieving green economy goals',
+      ],
+      xpReward: 50,
+      maxLevel: 5,
+    },
+  },
+];
+
+async function ensureDefaultGames(executor = pool) {
+  for (const game of DEFAULT_GAMES) {
+    await executor.query(
+      `INSERT INTO games (slug, title, description, difficulty, points, meta)
+       VALUES (?, ?, ?, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE
+         title = VALUES(title),
+         description = VALUES(description),
+         difficulty = VALUES(difficulty),
+         points = VALUES(points),
+         meta = VALUES(meta)`,
+      [
+        game.slug,
+        game.title,
+        game.description,
+        game.difficulty,
+        game.points,
+        JSON.stringify(game.meta),
+      ]
+    );
+  }
+}
+
 export const listGames = async (req, res) => {
   try {
+    await ensureDefaultGames();
     const [rows] = await pool.query('SELECT * FROM games ORDER BY id ASC');
     return res.json({ success: true, games: rows.map(mapGameRow) });
   } catch (err) {
@@ -120,6 +166,7 @@ export const deleteGame = async (req, res) => {
 
 export const getGameBySlug = async (req, res) => {
   try {
+    await ensureDefaultGames();
     const slug = req.params.slug;
     const [rows] = await pool.query('SELECT * FROM games WHERE slug = ?', [slug]);
     if (!rows.length) {

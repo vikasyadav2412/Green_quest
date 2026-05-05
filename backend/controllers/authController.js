@@ -3,8 +3,9 @@ import jwt from 'jsonwebtoken';
 import { validationResult } from 'express-validator';
 import pool from '../config/database.js';
 import { JWT_SECRET, JWT_EXPIRES_IN } from '../config/jwt.js';
-import { logUserAction } from '../utils/helpers.js';
+import { ensureLeaderboardRow, logUserAction } from '../utils/helpers.js';
 import { normalizeEmail } from '../utils/email.js';
+import { touchUserDailyStreak } from '../utils/streak.js';
 
 const signToken = (user) =>
   jwt.sign(
@@ -77,10 +78,7 @@ export const register = async (req, res) => {
 
     const userId = result.insertId;
 
-    await pool.query(
-      'INSERT INTO leaderboard (user_id, total_score) VALUES (?, 0)',
-      [userId]
-    );
+    await ensureLeaderboardRow(userId, 0);
 
     await logUserAction(userId, 'register', { role });
 
@@ -89,6 +87,7 @@ export const register = async (req, res) => {
       name,
       email,
       role,
+      total_xp: 0,
     };
 
     const token = signToken(user);
@@ -119,7 +118,7 @@ export const login = async (req, res) => {
     const { password } = req.body;
 
     const [rows] = await pool.query(
-      'SELECT id, name, email, password, role FROM users WHERE LOWER(TRIM(email)) = ?',
+      'SELECT id, name, email, password, role, total_xp FROM users WHERE LOWER(TRIM(email)) = ?',
       [email]
     );
 
@@ -148,16 +147,19 @@ export const login = async (req, res) => {
       name: userDB.name,
       email: userDB.email,
       role: userDB.role,
+      total_xp: userDB.total_xp ?? 0,
     };
 
     const token = signToken(user);
 
     await logUserAction(user.id, 'login', {});
+    const streak = await touchUserDailyStreak(user.id);
 
     return res.json({
       success: true,
       token,
       user,
+      streak,
     });
 
   } catch (err) {
@@ -170,7 +172,15 @@ export const login = async (req, res) => {
 export const me = async (req, res) => {
   try {
     const [rows] = await pool.query(
-      'SELECT id, name, email, role FROM users WHERE id = ?',
+      `SELECT id, name, email, role,
+              total_xp,
+              longest_streak, last_active_date,
+              CASE
+                WHEN last_active_date IS NULL THEN 0
+                WHEN DATEDIFF(CURDATE(), last_active_date) > 1 THEN 0
+                ELSE COALESCE(current_streak, 0)
+              END AS effective_current_streak
+       FROM users WHERE id = ?`,
       [req.user.id]
     );
 
@@ -178,7 +188,20 @@ export const me = async (req, res) => {
       return res.status(404).json({ success: false, message: 'User not found' });
     }
 
-    return res.json({ success: true, user: rows[0] });
+    const user = rows[0];
+    return res.json({
+      success: true,
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        total_xp: user.total_xp ?? 0,
+        currentStreak: user.effective_current_streak ?? 0,
+        longestStreak: user.longest_streak ?? 0,
+        lastActiveDate: user.last_active_date,
+      },
+    });
 
   } catch (err) {
     console.error(err);

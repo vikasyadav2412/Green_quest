@@ -7,22 +7,38 @@ import DashboardPage from './pages/DashboardPage'
 import GameRoutePage from './pages/GameRoutePage'
 import LandingPage from './pages/LandingPage'
 import LeaderboardPage from './pages/LeaderboardPage'
+import LessonsPage from './pages/LessonsPage'
 import LoginPage from './pages/LoginPage'
 import ProfilePage from './pages/ProfilePage'
 import QuizRoutePage from './pages/QuizRoutePage'
 import ResultRoutePage from './pages/ResultRoutePage'
 import SignupPage from './pages/SignupPage'
 import TheoryRoutePage from './pages/TheoryRoutePage'
+import StandaloneGamePage from './pages/StandaloneGamePage'
 
 const MotionMain = motion.main
 
 function ProtectedRoute({ children }) {
-  const { currentUser } = useEco()
+  const { authReady, currentUser } = useEco()
+  if (!authReady) {
+    return (
+      <div className="flex min-h-screen items-center justify-center text-sm font-semibold text-slate-600 dark:text-slate-200">
+        Loading GreenQuest...
+      </div>
+    )
+  }
   return currentUser ? children : <Navigate to="/login" replace />
 }
 
 function PublicOnlyRoute({ children }) {
-  const { currentUser } = useEco()
+  const { authReady, currentUser } = useEco()
+  if (!authReady) {
+    return (
+      <div className="flex min-h-screen items-center justify-center text-sm font-semibold text-slate-600 dark:text-slate-200">
+        Loading GreenQuest...
+      </div>
+    )
+  }
   return currentUser ? <Navigate to="/dashboard" replace /> : children
 }
 
@@ -101,10 +117,12 @@ function EcoApp() {
         }
       >
         <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/lessons" element={<LessonsPage />} />
         <Route path="/learn/:topicId/theory" element={<TheoryRoutePage />} />
         <Route path="/learn/:topicId/quiz" element={<QuizRoutePage />} />
         <Route path="/learn/:topicId/result" element={<ResultRoutePage />} />
         <Route path="/learn/:topicId/game" element={<GameRoutePage />} />
+        <Route path="/game/:id" element={<StandaloneGamePage />} />
         <Route path="/leaderboard" element={<LeaderboardPage />} />
         <Route path="/profile" element={<ProfilePage />} />
       </Route>

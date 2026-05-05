@@ -1,44 +1,52 @@
 import { Router } from 'express';
 import { getMyProgress, updateProgress } from '../controllers/progressController.js';
 import { authenticateToken } from '../middleware/auth.js';
-import pool from '../config/database.js';
+import { completeLessonWithRequirements } from '../services/lessonCompletionService.js';
 
 const router = Router();
 
 router.get('/', authenticateToken, getMyProgress);
 router.post('/update', authenticateToken, updateProgress);
+
+router.post('/complete-lesson', authenticateToken, async (req, res) => {
+  try {
+    const lessonId = Number(req.body?.lessonId);
+    if (!lessonId) {
+      return res.status(400).json({ success: false, message: 'lessonId is required' });
+    }
+
+    const result = await completeLessonWithRequirements(req.user.id, lessonId);
+
+    if (result.status === 200) {
+      const io = req.app.get('io');
+      if (io) {
+        io.to(`user:${req.user.id}`).emit('learning:progress', { lessonId });
+        io.emit('leaderboard:refresh', { reason: 'lesson_complete' });
+      }
+    }
+
+    return res.status(result.status).json(result.body);
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ success: false, message: 'Failed to complete lesson' });
+  }
+});
+
+// Backward-compatible path used by existing frontend code.
 router.post('/lesson/:lessonId/complete', authenticateToken, async (req, res) => {
   try {
     const lessonId = Number(req.params.lessonId);
-    const userId = req.user.id;
+    const result = await completeLessonWithRequirements(req.user.id, lessonId);
 
-    // Get course_id for the lesson
-    const [lessonRows] = await pool.query('SELECT course_id FROM lessons WHERE id = ?', [lessonId]);
-    if (!lessonRows.length) {
-      return res.status(404).json({ success: false, message: 'Lesson not found' });
-    }
-    const courseId = lessonRows[0].course_id;
-
-    // Check if already completed
-    const [existing] = await pool.query(
-      'SELECT id FROM lesson_completions WHERE user_id = ? AND course_id = ? AND lesson_id = ?',
-      [userId, courseId, lessonId]
-    );
-    if (existing.length) {
-      return res.json({ success: true, message: 'Already completed' });
+    if (result.status === 200) {
+      const io = req.app.get('io');
+      if (io) {
+        io.to(`user:${req.user.id}`).emit('learning:progress', { lessonId });
+        io.emit('leaderboard:refresh', { reason: 'lesson_complete' });
+      }
     }
 
-    // Insert completion
-    await pool.query(
-      'INSERT INTO lesson_completions (user_id, course_id, lesson_id) VALUES (?, ?, ?)',
-      [userId, courseId, lessonId]
-    );
-
-    // Award XP
-    const xp = 10; // or get from lesson
-    await pool.query('UPDATE users SET total_xp = total_xp + ? WHERE id = ?', [xp, userId]);
-
-    return res.json({ success: true });
+    return res.status(result.status).json(result.body);
   } catch (err) {
     console.error(err);
     return res.status(500).json({ success: false, message: 'Failed to complete lesson' });

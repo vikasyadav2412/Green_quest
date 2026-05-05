@@ -1,6 +1,7 @@
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useEco } from '../context/EcoContext'
 import ResultPage from '../components/ResultPage'
+import { launchGame } from '../../utils/gameLauncher'
 
 function ResultRoutePage() {
   const { topicId } = useParams()
@@ -31,7 +32,7 @@ function ResultRoutePage() {
       badgeCatalog={badgeCatalog}
       missionCatalog={missionCatalog}
       onRetry={() => navigate(`/learn/${topic.id}/quiz`)}
-      onPlayGame={() => navigate(`/learn/${topic.id}/game`)}
+      onPlayGame={() => launchGame(topic.game)}
       onBackDashboard={() => navigate('/dashboard')}
       onNext={() => {
         if (nextTopicId) {

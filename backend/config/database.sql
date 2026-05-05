@@ -85,8 +85,36 @@ CREATE TABLE IF NOT EXISTS progress (
 );
 
 CREATE TABLE IF NOT EXISTS leaderboard (
-  user_id INT PRIMARY KEY,
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL UNIQUE,
+  username VARCHAR(255) NULL,
+  score INT DEFAULT 0,
   total_score INT DEFAULT 0,
+  rank INT NULL,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_leaderboard_score (score DESC, user_id ASC),
+  INDEX idx_leaderboard_total_score (total_score DESC, user_id ASC),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS scores (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  game_id INT NOT NULL,
+  score INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_scores_user_created (user_id, created_at),
+  INDEX idx_scores_game_created (game_id, created_at),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (game_id) REFERENCES games(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS daily_streaks (
+  user_id INT PRIMARY KEY,
+  last_played_date DATE NULL,
+  games_played_today JSON NULL,
+  streak_count INT NOT NULL DEFAULT 0,
+  last_streak_award_date DATE NULL,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
@@ -100,6 +128,22 @@ CREATE TABLE IF NOT EXISTS lesson_completions (
   UNIQUE KEY uq_user_lesson (user_id, course_id, lesson_id),
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
   FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS lesson_progress (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  lesson_id INT NOT NULL,
+  theory_viewed_at TIMESTAMP NULL,
+  video_watched_at TIMESTAMP NULL,
+  mcq_passed_at TIMESTAMP NULL,
+  mcq_score INT NULL,
+  completed_at TIMESTAMP NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_user_lesson_progress (user_id, lesson_id),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (lesson_id) REFERENCES lessons(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS quiz_scores (

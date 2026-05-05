@@ -10,19 +10,24 @@ import path from 'path';
 import authRoutes from './routes/authRoutes.js';
 import gamesRoutes from './routes/gamesRoutes.js';
 import coursesRoutes from './routes/coursesRoutes.js';
+import chaptersRoutes from './routes/chaptersRoutes.js';
 import lessonsRoutes from './routes/lessonsRoutes.js';
 import learningRoutes from './routes/learningRoutes.js';
 import progressRoutes from './routes/progressRoutes.js';
 import leaderboardRoutes from './routes/leaderboardRoutes.js';
+import scoreRoutes from './routes/scoreRoutes.js';
 import notificationsRoutes from './routes/notificationsRoutes.js';
 import achievementsRoutes from './routes/achievementsRoutes.js';
 import challengesRoutes from './routes/challengesRoutes.js';
 import schoolsRoutes from './routes/schoolsRoutes.js';
 import usersRoutes from './routes/usersRoutes.js';
 import chatRoutes from './routes/chatRoutes.js';
+import gameCompletionRoutes from './routes/gameCompletionRoutes.js';
 import { setupSockets } from './sockets/index.js';
 import adminStudentsRoutes from './routes/adminStudentsRoutes.js';
 import adminLearningRoutes from './routes/adminLearningRoutes.js';
+import completeLessonRoutes from './routes/completeLessonRoutes.js';
+import { ensureAppSchema } from './config/schemaBootstrap.js';
 
 dotenv.config();
 
@@ -46,16 +51,19 @@ app.use(
   })
 );
 app.use(express.json({ limit: '2mb' }));
+app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 
 app.get('/health', (req, res) => res.json({ ok: true }));
 
 app.use('/api/auth', authRoutes);
 app.use('/api/games', gamesRoutes);
 app.use('/api/courses', coursesRoutes);
+app.use('/api/chapters', chaptersRoutes);
 app.use('/api/lessons', lessonsRoutes);
 app.use('/api/learning', learningRoutes);
 app.use('/api/progress', progressRoutes);
 app.use('/api/leaderboard', leaderboardRoutes);
+app.use('/api/score', scoreRoutes);
 app.use('/api/notifications', notificationsRoutes);
 app.use('/api/achievements', achievementsRoutes);
 app.use('/api/challenges', challengesRoutes);
@@ -64,6 +72,17 @@ app.use('/api/users', usersRoutes);
 app.use('/api/admin', adminStudentsRoutes);
 app.use('/api/admin', adminLearningRoutes);
 app.use('/api/chat', chatRoutes);
+app.use('/chat', chatRoutes);
+app.use('/api/game', gameCompletionRoutes);
+app.use('/api', completeLessonRoutes);
+
+// Public API aliases requested by the frontend spec. They use the same
+// controllers and auth rules as the /api/* routes above.
+app.use('/lessons', lessonsRoutes);
+app.use('/chat', chatRoutes);
+app.use('/leaderboard', leaderboardRoutes);
+app.use('/score', scoreRoutes);
+app.use('/', authRoutes);
 
 app.use((err, req, res, next) => {
   console.error(err);
@@ -78,6 +97,8 @@ const PID_FILE = path.join(process.cwd(), '.server.pid');
 
 async function startServer() {
   try {
+    await ensureAppSchema();
+
     // Check for existing server instance
     if (fs.existsSync(PID_FILE)) {
       try {
@@ -161,7 +182,7 @@ async function startServer() {
     });
 
   } catch (error) {
-    console.error('❌ Failed to start server:', error.message);
+    console.error('❌ Failed to start server:', error);
     if (fs.existsSync(PID_FILE)) {
       fs.unlinkSync(PID_FILE);
     }

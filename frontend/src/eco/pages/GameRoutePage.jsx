@@ -5,11 +5,10 @@ import MiniGameArena from '../components/MiniGameArena'
 function GameRoutePage() {
   const { topicId } = useParams()
   const navigate = useNavigate()
-  const { completeGame, isGameUnlocked, topics } = useEco()
+  const { completeGame, topics } = useEco()
 
   const topic = topics.find((item) => item.id === topicId)
   if (!topic) return <Navigate to="/dashboard" replace />
-  if (!isGameUnlocked(topic.id)) return <Navigate to={`/learn/${topic.id}/quiz`} replace />
 
   return (
     <MiniGameArena

@@ -1,24 +1,46 @@
 import pool from '../config/database.js';
 
-export async function ensureLeaderboardRow(userId, totalScore) {
-  await pool.query(
-    `INSERT INTO leaderboard (user_id, total_score) VALUES (?, ?)
-     ON DUPLICATE KEY UPDATE total_score = VALUES(total_score), updated_at = CURRENT_TIMESTAMP`,
-    [userId, totalScore]
+export async function ensureLeaderboardRow(userId, totalScore, executor = pool) {
+  await executor.query(
+    `INSERT INTO leaderboard (user_id, username, total_score, score)
+     SELECT id, name, ?, ?
+     FROM users
+     WHERE id = ?
+     ON DUPLICATE KEY UPDATE
+       username = VALUES(username),
+       total_score = VALUES(total_score),
+       score = VALUES(score),
+       updated_at = CURRENT_TIMESTAMP`,
+    [totalScore, totalScore, userId]
   );
 }
 
-export async function logUserAction(userId, actionType, payload = null) {
-  await pool.query(
-    'INSERT INTO user_actions (user_id, action_type, payload) VALUES (?, ?, ?)',
-    [userId, actionType, payload ? JSON.stringify(payload) : null]
-  );
+export async function logUserAction(userId, actionType, payload = null, executor = pool) {
+  try {
+    await executor.query(
+      'INSERT INTO user_actions (user_id, action_type, payload) VALUES (?, ?, ?)',
+      [userId, actionType, payload ? JSON.stringify(payload) : null]
+    );
+  } catch (error) {
+    // Analytics/logging should never block core auth/game flows.
+    console.warn('logUserAction skipped:', error?.message || error);
+  }
 }
 
 export function mapGameRow(row) {
-  const meta = row.meta ? (typeof row.meta === 'string' ? JSON.parse(row.meta) : row.meta) : {};
+  let meta = {};
+  if (row.meta && typeof row.meta === 'object') {
+    meta = row.meta;
+  } else if (typeof row.meta === 'string' && row.meta.trim()) {
+    try {
+      meta = JSON.parse(row.meta);
+    } catch {
+      meta = {};
+    }
+  }
   return {
     id: row.slug,
+    slug: row.slug,
     dbId: row.id,
     name: row.title,
     title: row.title,

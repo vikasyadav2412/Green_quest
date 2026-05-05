@@ -1,5 +1,12 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import {
+  apiLogin,
+  apiMe,
+  apiRegister,
+  loadStoredToken,
+  setAuthToken,
+} from '../../api/client'
+import {
   badgeCatalog,
   dailyQuestions,
   LESSON_POINT_PER_CORRECT,
@@ -98,12 +105,13 @@ const normalizeUser = (inputUser) => {
       : `${Date.now()}-${Math.random().toString(16).slice(2)}`)
 
   return {
-    id,
+    id: String(id),
     name:
       typeof inputUser?.name === 'string' && inputUser.name.trim().length
         ? inputUser.name.trim()
         : 'Eco Learner',
     email,
+    role: inputUser?.role || 'student',
     password: typeof inputUser?.password === 'string' ? inputUser.password : '',
     joinedAt: inputUser?.joinedAt || new Date().toISOString(),
     progress: normalizeProgress(inputUser?.progress),
@@ -179,6 +187,38 @@ export function EcoProvider({ children }) {
   const [theme, setTheme] = useState(() => loadTheme())
   const [lastQuizResult, setLastQuizResult] = useState(null)
   const [lastGameResult, setLastGameResult] = useState(null)
+  const [authReady, setAuthReady] = useState(false)
+
+  const mergeAuthenticatedUser = (backendUser) => {
+    const userId = String(backendUser?.id || '')
+    if (!userId) throw new Error('Invalid authenticated user.')
+
+    const existingUser = users.find((user) => String(user.id) === userId)
+    const backendPoints = Number(backendUser?.total_xp ?? backendUser?.totalXp ?? 0) || 0
+    const baseProgress = normalizeProgress(existingUser?.progress)
+    const mergedProgress = normalizeProgress({
+      ...baseProgress,
+      xp: Math.max(Number(baseProgress.xp) || 0, backendPoints),
+      totalPoints: Math.max(Number(baseProgress.totalPoints) || 0, backendPoints),
+      streakCount: Number(backendUser?.currentStreak ?? baseProgress.streakCount ?? 0) || 0,
+    })
+
+    const mergedUser = normalizeUser({
+      ...existingUser,
+      id: userId,
+      name: backendUser.name || existingUser?.name,
+      email: backendUser.email || existingUser?.email,
+      role: backendUser.role || existingUser?.role,
+      progress: mergedProgress,
+    })
+
+    setUsers((prev) => {
+      const withoutUser = prev.filter((user) => String(user.id) !== userId)
+      return [...withoutUser, mergedUser]
+    })
+    setSessionId(userId)
+    return mergedUser
+  }
 
   useEffect(() => {
     saveUsers(users)
@@ -193,12 +233,43 @@ export function EcoProvider({ children }) {
   }, [sessionId])
 
   useEffect(() => {
+    let cancelled = false
+
+    const restoreSession = async () => {
+      const token = loadStoredToken()
+      if (!token) {
+        if (!cancelled) setAuthReady(true)
+        return
+      }
+
+      try {
+        const data = await apiMe()
+        if (!cancelled && data?.success && data.user) {
+          mergeAuthenticatedUser(data.user)
+        }
+      } catch {
+        setAuthToken(null)
+        if (!cancelled) setSessionId(null)
+      } finally {
+        if (!cancelled) setAuthReady(true)
+      }
+    }
+
+    restoreSession()
+    return () => {
+      cancelled = true
+    }
+    // Run once on boot; mergeAuthenticatedUser intentionally uses initial local cache.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  useEffect(() => {
     saveTheme(theme)
     document.documentElement.classList.toggle('dark', theme === 'dark')
   }, [theme])
 
   const currentUser = useMemo(
-    () => users.find((user) => user.id === sessionId) || null,
+    () => users.find((user) => String(user.id) === String(sessionId)) || null,
     [users, sessionId],
   )
 
@@ -236,49 +307,60 @@ export function EcoProvider({ children }) {
       .map((entry, index) => ({ ...entry, rank: index + 1 }))
   }, [users])
 
-  const signup = ({ name, email, password }) => {
+  const signup = async ({ name, email, password, college_name, grade }) => {
     const cleanName = name?.trim()
     const cleanEmail = email?.trim().toLowerCase()
     const cleanPassword = password?.trim()
     if (!cleanName || !cleanEmail || !cleanPassword) {
       throw new Error('Please fill all fields to create your account.')
     }
-    if (users.some((user) => user.email === cleanEmail)) {
-      throw new Error('An account with this email already exists.')
+    let data = null
+    try {
+      data = await apiRegister({
+        name: cleanName,
+        email: cleanEmail,
+        password: cleanPassword,
+        college_name: college_name?.trim() || 'GreenQuest Learners',
+        grade: grade?.trim() || 'General',
+      })
+    } catch (error) {
+      throw new Error(error?.response?.data?.message || 'Could not create account.')
+    }
+    if (!data?.success || !data.token || !data.user) {
+      throw new Error(data?.message || 'Could not create account.')
     }
 
-    const newUser = normalizeUser({
-      name: cleanName,
-      email: cleanEmail,
-      password: cleanPassword,
-    })
-
-    setUsers((prev) => [...prev, newUser])
-    setSessionId(newUser.id)
+    setAuthToken(data.token)
+    const newUser = mergeAuthenticatedUser(data.user)
     setLastQuizResult(null)
     setLastGameResult(null)
     return newUser
   }
 
-  const login = ({ email, password }) => {
+  const login = async ({ email, password }) => {
     const cleanEmail = email?.trim().toLowerCase()
     const cleanPassword = password?.trim()
-    const matchedUser = users.find(
-      (user) => user.email === cleanEmail && user.password === cleanPassword,
-    )
-    if (!matchedUser) throw new Error('Invalid email or password.')
+    if (!cleanEmail || !cleanPassword) throw new Error('Please enter email and password.')
 
-    const syncedProgress = recordDailyActivity(applyStreakConsistency(matchedUser.progress))
-    const updatedUser = { ...matchedUser, progress: normalizeProgress(syncedProgress) }
+    let data = null
+    try {
+      data = await apiLogin({ email: cleanEmail, password: cleanPassword })
+    } catch (error) {
+      throw new Error(error?.response?.data?.message || 'Invalid email or password.')
+    }
+    if (!data?.success || !data.token || !data.user) {
+      throw new Error(data?.message || 'Invalid email or password.')
+    }
 
-    setUsers((prev) => prev.map((u) => (u.id === matchedUser.id ? updatedUser : u)))
-    setSessionId(matchedUser.id)
+    setAuthToken(data.token)
+    const updatedUser = mergeAuthenticatedUser(data.user)
     setLastQuizResult(null)
     setLastGameResult(null)
     return updatedUser
   }
 
   const logout = () => {
+    setAuthToken(null)
     setSessionId(null)
     setLastQuizResult(null)
     setLastGameResult(null)
@@ -311,7 +393,7 @@ export function EcoProvider({ children }) {
 
   const isGameUnlocked = (topicId) => {
     if (!currentUser) return false
-    return Boolean(currentUser.progress.gameResults?.[topicId]?.unlocked)
+    return topics.some((topic) => topic.id === topicId)
   }
 
   const submitQuiz = (topicId, answers) => {
@@ -438,7 +520,6 @@ export function EcoProvider({ children }) {
     if (!currentUser) throw new Error('Please login first.')
     const topic = topics.find((item) => item.id === topicId)
     if (!topic) throw new Error('Topic not found.')
-    if (!isGameUnlocked(topicId)) throw new Error('Pass quiz first to unlock this game.')
 
     let computedGameResult = null
     setUsers((prev) =>
@@ -561,6 +642,7 @@ export function EcoProvider({ children }) {
   const contextValue = {
     users,
     currentUser,
+    authReady,
     topics,
     badgeCatalog,
     missionCatalog,

@@ -14,7 +14,9 @@ router.post(
   requireRole('admin'),
   [
     body('title').trim().notEmpty(),
-    body('content').notEmpty().withMessage('content JSON required'),
+    body('description').optional().isString(),
+    body('order').optional().isNumeric(),
+    body('xpReward').optional().isNumeric(),
   ],
   createChapter
 );

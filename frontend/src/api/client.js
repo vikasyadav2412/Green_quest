@@ -82,8 +82,18 @@ export async function apiLessonsByCourse(courseId) {
   return data;
 }
 
+export async function apiLessons(params = {}) {
+  const { data } = await http.get('/lessons', { params });
+  return data;
+}
+
 export async function apiLesson(id) {
   const { data } = await http.get(`/lessons/${id}`);
+  return data;
+}
+
+export async function apiMarkLessonVideoWatched(id) {
+  const { data } = await http.post(`/lessons/${id}/video-watched`);
   return data;
 }
 
@@ -93,7 +103,8 @@ export async function apiLessonGame(lessonId) {
 }
 
 export async function apiLessonGameSubmit(lessonId, body) {
-  const { data } = await http.post(`/lessons/${lessonId}/game/submit`, body);
+  const payload = Array.isArray(body) ? { answers: body } : body;
+  const { data } = await http.post(`/lessons/${lessonId}/game/submit`, payload);
   return data;
 }
 
@@ -130,7 +141,22 @@ export async function apiLessonComplete(lessonId) {
 // 🏆 LEADERBOARD
 // =========================
 export async function apiLeaderboard(limit = 50) {
-  const { data } = await http.get('/leaderboard', { params: { limit } });
+  const { data } = await http.get('/leaderboard/global', { params: { limit } });
+  return data;
+}
+
+export async function apiLeaderboardUser(userId) {
+  const { data } = await http.get(`/leaderboard/user/${userId}`);
+  return data;
+}
+
+export async function apiSubmitGameComplete(body) {
+  const { data } = await http.post('/game/complete', body);
+  return data;
+}
+
+export async function apiSaveScore(body) {
+  const { data } = await http.post('/score', body);
   return data;
 }
 
@@ -182,7 +208,7 @@ export async function apiChatMessages(room = 'global') {
 }
 
 export async function apiChatAiReply(body) {
-  const { data } = await http.post('/chat/ai', body);
+  const { data } = await http.post('/chat', body);
   return data;
 }
 

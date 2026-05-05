@@ -15,12 +15,19 @@ const Leaderboard = () => {
       const lb = await apiLeaderboard(50);
       if (lb.success) {
         setClassLeaderboard(
-          (lb.leaderboard || []).map((e) => ({
-            rank: e.rank,
-            name: e.name,
-            xp: e.xp ?? e.total_score,
-            isYou: e.userId === user?.id,
-          }))
+          (lb.leaderboard || []).map((e) => {
+            const uid = e.user_id ?? e.userId ?? e.id;
+            const pts =
+              Number(e.total_score ?? e.score ?? e.points ?? e.xp ?? e.totalPoints ?? 0) || 0;
+            return {
+              rank: e.rank,
+              name: e.username ?? e.name ?? 'Student',
+              xp: pts,
+              streak: Number(e.streak ?? e.streak_count ?? 0) || 0,
+              completed: Number(e.completed_lessons ?? e.completedTopics ?? 0) || 0,
+              isYou: user?.id != null && Number(uid) === Number(user.id),
+            };
+          })
         );
       }
       const sch = await apiSchools();
@@ -79,8 +86,9 @@ const Leaderboard = () => {
           <div className="leaderboard-header-row">
             <span>Rank</span>
             <span>Name</span>
-            <span>XP</span>
-            <span>Achievement</span>
+            <span>Score</span>
+            <span>Streak</span>
+            <span>Lessons</span>
           </div>
           <div className="leaderboard-list">
             {classLeaderboard.map((entry) => (
@@ -90,18 +98,9 @@ const Leaderboard = () => {
                   {entry.name}
                   {entry.isYou && <span className="you-badge">You</span>}
                 </span>
-                <span className="xp">{Number(entry.xp).toLocaleString()} XP</span>
-                <span className="achievement">
-                  {entry.rank <= 3 ? (
-                    <FaTrophy
-                      style={{
-                        color: entry.rank === 1 ? '#fbbf24' : entry.rank === 2 ? '#94a3b8' : '#cd7f32',
-                      }}
-                    />
-                  ) : (
-                    '-'
-                  )}
-                </span>
+                <span className="xp">{Number(entry.xp || 0).toLocaleString()}</span>
+                <span className="xp">{Number(entry.streak || 0)}</span>
+                <span className="xp">{Number(entry.completed || 0)}</span>
               </div>
             ))}
           </div>

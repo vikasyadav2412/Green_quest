@@ -29,7 +29,7 @@ router.get('/progress', authenticateToken, async (req, res) => {
       const lessonIds = lessons.map((l) => l.id);
 
       const [progressRows] = await pool.query(
-        `SELECT lesson_id, completed, completed_at
+        `SELECT lesson_id, completed_at
          FROM lesson_completions
          WHERE user_id = ? AND lesson_id IN (?)`,
         [studentId, lessonIds]
@@ -38,8 +38,8 @@ router.get('/progress', authenticateToken, async (req, res) => {
       const completionMap = {};
       const completedIdsSet = new Set();
       progressRows.forEach((r) => {
-        completionMap[r.lesson_id] = { completed: !!r.completed, completedAt: r.completed_at || null };
-        if (r.completed) completedIdsSet.add(r.lesson_id);
+        completionMap[r.lesson_id] = { completed: true, completedAt: r.completed_at || null };
+        completedIdsSet.add(r.lesson_id);
       });
 
       const completed = completedIdsSet.size;
@@ -47,11 +47,13 @@ router.get('/progress', authenticateToken, async (req, res) => {
 
       byCourse.push({
         id: c.id,
+        courseId: c.id,
         title: c.title,
         description: c.description,
         totalLessons: total,
         completedLessons: completed,
         progress: total > 0 ? Math.round((completed / total) * 100) : 0,
+        percent: total > 0 ? Math.round((completed / total) * 100) : 0,
       });
     }
 

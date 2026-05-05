@@ -11,8 +11,8 @@ import { authenticateToken, requireRole } from '../middleware/auth.js';
 
 const router = Router();
 
-router.get('/', listGames);
-router.get('/by-slug/:slug', getGameBySlug);
+router.get('/', authenticateToken, listGames);
+router.get('/by-slug/:slug', authenticateToken, getGameBySlug);
 
 router.post(
   '/',

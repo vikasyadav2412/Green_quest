@@ -16,7 +16,7 @@ function LoginPage() {
     setIsSubmitting(true)
 
     try {
-      login(form)
+      await login(form)
       navigate('/dashboard')
     } catch (submissionError) {
       setError(submissionError.message || 'Could not sign in. Please try again.')

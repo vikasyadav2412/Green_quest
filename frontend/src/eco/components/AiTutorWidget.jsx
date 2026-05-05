@@ -11,10 +11,22 @@ const quickPrompts = [
   'What should I study next?',
 ]
 
-const normalize = (value) => String(value || '').toLowerCase().trim()
+const DEFAULT_EMPTY_PROMPT_REPLY = 'Please enter something so I can help you.'
+
+const sanitizeText = (value, max = 1000) => String(value || '').replace(/\s+/g, ' ').trim().slice(0, max)
+const normalize = (value) => sanitizeText(value, 1000).toLowerCase()
+const sanitizeAssistantReply = (value) => sanitizeText(value, 2200)
+
+const extractSubject = (message) => {
+  const clean = sanitizeText(message, 300)
+  const match = clean.match(/\b(?:what is|what are|define|explain|tell me about)\s+(.+?)(?:\?|$)/i)
+  if (match?.[1]) return sanitizeText(match[1], 120)
+  return clean.split(/\s+/).slice(0, 4).join(' ')
+}
 
 const buildFallbackResponse = (message) => {
   const text = normalize(message)
+  const subject = extractSubject(message)
   const climate = topics.find((topic) => topic.id === 'climate-change')
   const recycling = topics.find((topic) => topic.id === 'recycling')
 
@@ -27,10 +39,21 @@ const buildFallbackResponse = (message) => {
   if (text.includes('recycle') || text.includes('waste')) {
     return `For recycling: segregate paper, plastic, and organic waste at source.\nStart with this action today: "${recycling?.ecoAction || 'sort waste correctly'}".`
   }
+  if (text.includes('air pollution') || text.includes('smog') || text.includes('aqi') || text.includes('air quality')) {
+    return 'Air pollution is when harmful gases and tiny particles make the air unsafe to breathe. Major causes are vehicle exhaust, factory smoke, open burning, and dust.'
+  }
+  if (text.includes('soil')) {
+    return 'Soil is the top layer of Earth where plants grow. It contains minerals, organic matter, water, air, and microbes, and it is essential for food production and healthy ecosystems.'
+  }
   if (text.includes('next') || text.includes('study')) {
     return 'Best path: Theory -> Quiz (60%+) -> Mini Game -> Daily Question. This gives steady XP, keeps streak alive, and unlocks badges faster.'
   }
-  return 'I can help with theory, quizzes, game tips, and daily eco habits. Try asking about climate change, recycling, or quiz strategy.'
+
+  if (subject) {
+    return `${subject} is a specific concept that can be explained clearly by its definition, key parts, and real-life use. In simple terms, understand what it is, how it works, and why it is important.`
+  }
+
+  return 'I can explain concepts clearly with examples and simple steps. Ask any topic like soil, air pollution, climate change, recycling, or quiz strategy.'
 }
 
 function AiTutorWidget() {
@@ -49,7 +72,7 @@ function AiTutorWidget() {
   const messageCounter = useRef(1)
   const typingTimerRef = useRef(null)
 
-  const canSend = useMemo(() => input.trim().length > 0, [input])
+  const canSend = useMemo(() => sanitizeText(input, 500).length > 0, [input])
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
@@ -76,7 +99,9 @@ function AiTutorWidget() {
       if (!text) {
         setMessages((prev) =>
           prev.map((item) =>
-            item.id === messageId ? { ...item, text: 'I could not generate a reply. Please try again.' } : item,
+            item.id === messageId
+              ? { ...item, text: 'Here is a simple approach: define the topic, explain how it works, and share one real-life example. Ask your topic again and I will explain it clearly.' }
+              : item,
           ),
         )
         resolve()
@@ -103,8 +128,14 @@ function AiTutorWidget() {
     })
 
   const sendMessage = async (text) => {
-    const prompt = text.trim()
-    if (!prompt || isSending) return
+    const prompt = sanitizeText(text, 500)
+    if (isSending) return
+    if (!prompt) {
+      messageCounter.current += 1
+      const assistantId = `a-${messageCounter.current}`
+      setMessages((prev) => [...prev, { id: assistantId, role: 'assistant', text: DEFAULT_EMPTY_PROMPT_REPLY }])
+      return
+    }
 
     messageCounter.current += 1
     const userMessage = { id: `u-${messageCounter.current}`, role: 'user', text: prompt }
@@ -114,8 +145,8 @@ function AiTutorWidget() {
 
     const history = messages
       .slice(-8)
-      .map((entry) => ({ role: entry.role, content: entry.text }))
-      .filter((entry) => entry.content?.trim())
+      .map((entry) => ({ role: entry.role, content: sanitizeText(entry.text, 700) }))
+      .filter((entry) => entry.content)
 
     setMessages((prev) => [...prev, userMessage, pendingAssistant])
     setInput('')
@@ -128,7 +159,7 @@ function AiTutorWidget() {
         history,
       })
 
-      const aiText = response?.message?.trim() || buildFallbackResponse(prompt)
+      const aiText = sanitizeAssistantReply(response?.message) || buildFallbackResponse(prompt)
       await animateAssistantText(assistantId, aiText)
     } catch {
       await animateAssistantText(assistantId, buildFallbackResponse(prompt))

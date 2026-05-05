@@ -9,8 +9,14 @@ const topRankStyles = {
   3: 'from-orange-200 to-orange-400 text-orange-950',
 }
 
+function fmt(n) {
+  const v = Number(n)
+  return Number.isFinite(v) ? v.toLocaleString() : '0'
+}
+
 function Leaderboard({ entries, currentUserId }) {
-  const topEntries = entries.slice(0, 3)
+  const safeEntries = Array.isArray(entries) ? entries : []
+  const topEntries = safeEntries.slice(0, 3)
 
   return (
     <div className="space-y-6">
@@ -35,19 +41,19 @@ function Leaderboard({ entries, currentUserId }) {
                 <span className="text-xs font-extrabold uppercase tracking-wide">Rank #{entry.rank}</span>
                 <FiAward />
               </div>
-              <h2 className="mt-4 font-display text-2xl font-black">{entry.name}</h2>
+              <h2 className="mt-4 font-display text-2xl font-black">{entry.name || 'Student'}</h2>
               <div className="mt-4 space-y-1 text-sm font-semibold">
                 <p className="flex items-center gap-2">
                   <FiTrendingUp />
-                  {entry.totalPoints} points
+                  {fmt(entry.totalPoints)} points
                 </p>
                 <p className="flex items-center gap-2">
                   <FiTarget />
-                  Level {entry.level}
+                  Level {fmt(entry.level)}
                 </p>
                 <p className="flex items-center gap-2">
                   <FiFlag />
-                  {entry.streakCount} day streak
+                  {fmt(entry.streakCount)} day streak
                 </p>
               </div>
             </MotionArticle>
@@ -75,13 +81,14 @@ function Leaderboard({ entries, currentUserId }) {
               </tr>
             </thead>
             <tbody>
-              {entries.length ? (
-                entries.map((entry) => {
-                  const isCurrentUser = entry.id === currentUserId
+              {safeEntries.length ? (
+                safeEntries.map((entry) => {
+                  const isCurrentUser =
+                    currentUserId && String(entry.id) === String(currentUserId)
 
                   return (
                     <tr
-                      key={entry.id}
+                      key={`${entry.rank}-${entry.id}`}
                       className={`border-b border-emerald-100 text-sm text-slate-700 dark:border-emerald-200/10 dark:text-slate-200 ${
                         isCurrentUser ? 'bg-sky/15 dark:bg-sky/10' : ''
                       }`}
@@ -95,10 +102,10 @@ function Leaderboard({ entries, currentUserId }) {
                           </span>
                         ) : null}
                       </td>
-                      <td className="px-6 py-4">{entry.level}</td>
-                      <td className="px-6 py-4">{entry.totalPoints}</td>
-                      <td className="px-6 py-4">{entry.completedTopics}</td>
-                      <td className="px-6 py-4">{entry.streakCount}</td>
+                      <td className="px-6 py-4">{fmt(entry.level)}</td>
+                      <td className="px-6 py-4">{fmt(entry.totalPoints)}</td>
+                      <td className="px-6 py-4">{fmt(entry.completedTopics)}</td>
+                      <td className="px-6 py-4">{fmt(entry.streakCount)}</td>
                     </tr>
                   )
                 })

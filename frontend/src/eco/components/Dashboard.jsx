@@ -7,6 +7,7 @@ import BadgeCard from './BadgeCard'
 import DailyQuestionCard from './DailyQuestionCard'
 import LessonCard from './LessonCard'
 import ProgressBar from './ProgressBar'
+import { launchGame } from '../../utils/gameLauncher'
 
 const MotionArticle = motion.article
 
@@ -146,7 +147,7 @@ function Dashboard() {
                 bestScore={bestScore}
                 canPlayGame={isGameUnlocked(topic.id)}
                 onOpen={() => navigate(`/learn/${topic.id}/theory`)}
-                onPlayGame={() => navigate(`/learn/${topic.id}/game`)}
+                onPlayGame={() => launchGame(topic.game)}
               />
             )
           })}

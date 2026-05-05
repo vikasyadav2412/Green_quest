@@ -9,6 +9,8 @@ function SignupPage() {
   const [form, setForm] = useState({
     name: '',
     email: '',
+    college_name: '',
+    grade: '',
     password: '',
     confirmPassword: '',
   })
@@ -26,9 +28,11 @@ function SignupPage() {
 
     setIsSubmitting(true)
     try {
-      signup({
+      await signup({
         name: form.name,
         email: form.email,
+        college_name: form.college_name,
+        grade: form.grade,
         password: form.password,
       })
       navigate('/dashboard')
@@ -86,6 +90,46 @@ function SignupPage() {
               placeholder="you@example.com"
               required
             />
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor="college"
+                className="mb-1 block text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300"
+              >
+                College
+              </label>
+              <input
+                id="college"
+                type="text"
+                value={form.college_name}
+                onChange={(event) =>
+                  setForm((old) => ({ ...old, college_name: event.target.value }))
+                }
+                className="w-full rounded-2xl border border-emerald-200 bg-white/90 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-forest dark:border-emerald-200/20 dark:bg-emerald-950/45 dark:text-slate-100"
+                placeholder="College name"
+                required
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="grade"
+                className="mb-1 block text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300"
+              >
+                Grade
+              </label>
+              <input
+                id="grade"
+                type="text"
+                value={form.grade}
+                onChange={(event) => setForm((old) => ({ ...old, grade: event.target.value }))}
+                className="w-full rounded-2xl border border-emerald-200 bg-white/90 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-forest dark:border-emerald-200/20 dark:bg-emerald-950/45 dark:text-slate-100"
+                placeholder="Year or class"
+                required
+              />
+            </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">

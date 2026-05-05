@@ -4,6 +4,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom'
 import {
   FiAward,
   FiBarChart2,
+  FiBookOpen,
   FiHome,
   FiLogOut,
   FiMoon,
@@ -16,6 +17,7 @@ const MotionHeader = motion.header
 
 const navItems = [
   { to: '/dashboard', label: 'Dashboard', icon: FiHome },
+  { to: '/lessons', label: 'Lessons', icon: FiBookOpen },
   { to: '/leaderboard', label: 'Leaderboard', icon: FiBarChart2 },
   { to: '/profile', label: 'Profile', icon: FiUser },
 ]

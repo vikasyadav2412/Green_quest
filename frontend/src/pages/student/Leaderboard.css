@@ -54,7 +54,7 @@
 
 .leaderboard-header-row {
   display: grid;
-  grid-template-columns: 80px 1fr 150px 120px;
+  grid-template-columns: 72px 1fr 100px 80px 90px;
   padding: 1rem 1.5rem;
   background: #f9fafb;
   font-weight: 600;
@@ -69,7 +69,7 @@
 
 .leaderboard-row {
   display: grid;
-  grid-template-columns: 80px 1fr 150px 120px;
+  grid-template-columns: 72px 1fr 100px 80px 90px;
   padding: 1rem 1.5rem;
   border-bottom: 1px solid #e5e7eb;
   align-items: center;
